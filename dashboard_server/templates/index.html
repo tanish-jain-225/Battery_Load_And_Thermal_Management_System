@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Driven Battery Load and Thermal Stress Monitoring System</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-brand">
+                <div class="logo">⚡</div>
+                <div class="brand-text">
+                    <h1>AI Battery Monitoring Dashboard</h1>
+                    <p>Thermal Stress & Load Analysis with autonomously calculated corrections</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button onclick="refreshAllData()" class="btn-refresh" title="Refresh all data">🔄 Sync Data</button>
+                <button onclick="exportAllData()" class="btn-export" title="Export all data to CSV">📥 Export CSV</button>
+                <div class="header-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Live Server</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sync-status-bar">
+        <div class="sync-container">
+            <span id="lastUpdate" class="sync-text">Last updated: Just now</span>
+            <span id="syncStatus" class="sync-indicator">CONNECTED</span>
+        </div>
+    </div>
+
+    <nav class="tab-navigation">
+        <div class="tab-container">
+            <button onclick="switchTab('overview')" class="tab-btn active" data-tab="overview">📊 Operations Overview</button>
+            <button onclick="switchTab('raw-data')" class="tab-btn" data-tab="raw-data">📡 Edge Raw Telemetry</button>
+            <button onclick="switchTab('predictions')" class="tab-btn" data-tab="predictions">🤖 AI Output & Corrective Action</button>
+        </div>
+    </nav>
+
+    <main class="app-container">
+        
+        <!-- OVERVIEW TAB -->
+        <section id="overview" class="tab-content active">
+            <div class="flex-grid">
+                <div class="flex-col">
+                    <h2>Live Hardware Telemetry</h2>
+                    <div class="metrics-row">
+                        <div class="metric-box">
+                            <div class="metric-icon">🌡️</div>
+                            <div class="metric-label">Cell Temp</div>
+                            <div class="metric-value" id="overviewTemp">--</div><div class="property-unit">°C</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-icon">🌬️</div>
+                            <div class="metric-label">Ambient</div>
+                            <div class="metric-value" id="overviewAmbient">--</div><div class="property-unit">°C</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-label">Pack Voltage</div>
+                            <div class="metric-value" id="overviewVoltage">--</div><div class="property-unit">V</div>
+                        </div>
+                    </div>
+                    <div class="metrics-row">
+                        <div class="metric-box">
+                            <div class="metric-icon">⚙️</div>
+                            <div class="metric-label">Current Load</div>
+                            <div class="metric-value" id="overviewCurrent">--</div><div class="property-unit">A</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-icon">🔋</div>
+                            <div class="metric-label">Charge (SOC)</div>
+                            <div class="metric-value" id="overviewSOC">--</div><div class="property-unit">%</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-icon">💧</div>
+                            <div class="metric-label">Humidity</div>
+                            <div class="metric-value" id="overviewHumidity">--</div><div class="property-unit">%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-col">
+                    <div class="card-panel">
+                        <h2>Continuous AI Prediction Assessment</h2>
+                        <div id="overviewPrediction" style="background: rgba(0,0,0,0.2); padding: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center;">
+                            <p style="color: #999;">Waiting for TinyML inference...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card-panel">
+                        <h2>Active Corrective Measures</h2>
+                        <div id="overviewCorrectionStatus" style="background: rgba(0,0,0,0.2); padding: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <p style="color: #999;">Waiting for correction actuation sync...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RAW DATA TAB -->
+        <section id="raw-data" class="tab-content">
+            <div class="timeline-section-header" style="margin-top:0;">
+                <h2>Raw Telemetry Stream (Unfiltered)</h2>
+                <span class="live-indicator">● Streaming</span>
+            </div>
+
+            <div class="flex-grid">
+                <div class="card-panel">
+                    <h3>Electrical Dimensions</h3>
+                    <div class="property-list">
+                        <div class="property-item"><span class="property-label">Pack Voltage</span><div><span class="property-value highlight" id="rawVoltage">--</span><span class="property-unit"> V</span></div></div>
+                        <div class="property-item"><span class="property-label">Draw Current</span><div><span class="property-value highlight" id="rawCurrent">--</span><span class="property-unit"> A</span></div></div>
+                        <div class="property-item"><span class="property-label">Active Power</span><div><span class="property-value highlight" id="rawPower">--</span><span class="property-unit"> W</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <h3>Environmental Dimensions</h3>
+                    <div class="property-list">
+                        <div class="property-item"><span class="property-label">Internal Temp</span><div><span class="property-value highlight" id="rawTemp">--</span><span class="property-unit"> °C</span></div></div>
+                        <div class="property-item"><span class="property-label">Ambient Air Temp</span><div><span class="property-value highlight" id="rawAmbientInfo">--</span><span class="property-unit"> °C</span></div></div>
+                        <div class="property-item"><span class="property-label">Relative Humidity</span><div><span class="property-value highlight" id="rawHumidity">--</span><span class="property-unit"> %</span></div></div>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <h3>Pack Logistics Metadata</h3>
+                    <div class="property-list">
+                        <div class="property-item"><span class="property-label">State of Charge</span><div><span class="property-value highlight" id="rawSOC">--</span><span class="property-unit"> %</span></div></div>
+                        <div class="property-item"><span class="property-label">Hardware Sensor ID</span><span class="property-value" id="rawSensorID" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Physical Location</span><span class="property-value" id="rawLocation" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Sequence ID</span><span class="property-value" id="rawSequenceId" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Processed State</span><span class="property-value" id="rawProcessed" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Server Ingest Time</span><span class="property-value" id="rawIngestTime" style="font-size: 11px;">--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-section-header">
+                <h2>Historical Ingestion Ledger</h2>
+            </div>
+            
+            <div class="timeline-list">
+                <div class="timeline-header">
+                    <div class="timeline-col">Timestamp</div>
+                    <div class="timeline-col">Sensor</div>
+                    <div class="timeline-col">Voltage</div>
+                    <div class="timeline-col">Current</div>
+                    <div class="timeline-col">Temp</div>
+                    <div class="timeline-col">Humidity</div>
+                    <div class="timeline-col">SOC</div>
+                    <div class="timeline-col">Seq. ID</div>
+                </div>
+                <!-- Rows injected dynamically via app.js -->
+                <div id="rawTimelineContainer" class="timeline-list">
+                    <div class="timeline-item"><div class="timeline-col" style="color: #999;">Loading pure flexbox raw timeline...</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PREDICTIONS TAB -->
+        <section id="predictions" class="tab-content">
+            <div class="timeline-section-header" style="margin-top:0;">
+                <h2>Predictive Modalities & Autonomic Control</h2>
+                <span class="live-indicator">● AI Synchronized</span>
+            </div>
+
+            <div class="flex-grid">
+                <!-- ML Output -->
+                <div class="card-panel">
+                    <h3>Machine Learning Risk Assessment</h3>
+                    <div class="property-list">
+                        <div class="property-item"><span class="property-label">Risk Envelope</span><span class="property-value" id="predRiskClass" style="padding: 4px 10px; border-radius: 4px; font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Risk Probability Score</span><span class="property-value" id="predRiskScore">--</span></div>
+                        <div class="property-item"><span class="property-label">Model Confidence</span><span class="property-value" id="predConfidence">--</span></div>
+                        <div class="property-item"><span class="property-label">ML Version Handle</span><span class="property-value" id="predModelVersion" style="font-size: 12px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Inference Origin</span><span class="property-value" id="predSource" style="font-size: 12px;">--</span></div>
+                        <div class="property-item"><span class="property-label">DB Reference ID</span><span class="property-value" id="predRawRef" style="font-size: 11px; color:#555;">--</span></div>
+                    </div>
+                </div>
+
+                <!-- Estimation & Filtering -->
+                <div class="card-panel">
+                    <h3>Kalman Filter Parameters</h3>
+                    <div class="property-list">
+                        <div class="property-item"><span class="property-label">Recursive Voltage Estimate</span><div><span class="property-value highlight" id="predVoltageEst">--</span><span class="property-unit"> V</span></div></div>
+                        <div class="property-item"><span class="property-label">Theta 0 (State Covariance)</span><span class="property-value" id="predTheta0" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Theta 1 (State Variance)</span><span class="property-value" id="predTheta1" style="font-size: 14px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Residual Divergence</span><span class="property-value highlight" id="predResidual">--</span></div>
+                        <div class="property-item"><span class="property-label">Filtered T / V / C</span><span class="property-value" id="predFilteredTVC" style="font-size: 12px;">-- / -- / --</span></div>
+                        <div class="property-item"><span class="property-label">Edge Node Hardware</span><span class="property-value" id="predMilkvId" style="font-size: 12px;">--</span></div>
+                        <div class="property-item"><span class="property-label">Pipeline Latency</span><div><span class="property-value" id="predLatency">--</span><span class="property-unit"> ms</span></div></div>
+                    </div>
+                </div>
+
+                <!-- Autonomous Correction -->
+                <div class="card-panel" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05)); border-color: var(--primary-light);">
+                    <h3 style="color: var(--primary-light);">Issued Actuator Orders</h3>
+                    <div class="property-list">
+                        <div class="property-item" style="border: 1px solid var(--primary-color);"><span class="property-label" style="color: white;">Execution Code</span><span class="property-value highlight" id="controlAction">--</span></div>
+                        <div class="property-item"><span class="property-label">Justification Context</span><span class="property-value" id="controlReason" style="font-size: 12px; max-width: 60%; text-align: right;">--</span></div>
+                        <div class="property-item"><span class="property-label">Current Modulated Derating</span><div><span class="property-value highlight" id="controlLoadReduce">--</span><span class="property-unit"> %</span></div></div>
+                        <div class="property-item"><span class="property-label">PWM Cooling Fan Output</span><div><span class="property-value highlight" id="controlFanPWM">--</span><span class="property-unit"> %</span></div></div>
+                        <div class="property-item"><span class="property-label">Main Physical Contactor Relay</span><span class="property-value" id="controlRelay" style="font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 4px; background: #111;">--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-section-header">
+                <h2>Unified Prediction & Actuator Matrix</h2>
+            </div>
+            
+            <div class="timeline-list">
+                <div class="timeline-header">
+                    <div class="timeline-col">Timestamp</div>
+                    <div class="timeline-col">Sensor ID</div>
+                    <div class="timeline-col">Risk Envelope</div>
+                    <div class="timeline-col">Score</div>
+                    <div class="timeline-col">Est. Voltage</div>
+                    <div class="timeline-col">Residual</div>
+                    <div class="timeline-col">Confidence</div>
+                    <div class="timeline-col">Actuator Order</div>
+                </div>
+                <!-- Rows injected dynamically via app.js -->
+                <div id="predictionTimelineContainer" class="timeline-list">
+                    <div class="timeline-item"><div class="timeline-col" style="color: #999;">Loading pure flexbox prediction timeline...</div></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

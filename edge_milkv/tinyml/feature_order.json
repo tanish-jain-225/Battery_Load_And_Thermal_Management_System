@@ -1,0 +1,7 @@
+[
+  "temperature_c",
+  "voltage_v",
+  "current_a",
+  "humidity_pct",
+  "soc_pct"
+]

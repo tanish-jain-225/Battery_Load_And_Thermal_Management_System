@@ -1,0 +1,19 @@
+{
+  "model_version": "rf-20260319062555",
+  "trained_at_utc": "2026-03-19T06:25:55.002614Z",
+  "accuracy": 0.858,
+  "f1_weighted": 0.856658,
+  "classes": [
+    "Alarm",
+    "Warning",
+    "Watch"
+  ],
+  "n_features": 5,
+  "feature_order": [
+    "temperature_c",
+    "voltage_v",
+    "current_a",
+    "humidity_pct",
+    "soc_pct"
+  ]
+}
