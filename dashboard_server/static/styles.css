@@ -28,7 +28,8 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg-prim
 .app-header { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%); border-bottom: 1px solid var(--border-color); padding: 16px 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
 .header-container { max-width: 1400px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
 .header-brand { display: flex; align-items: center; gap: 16px; }
-.logo { font-size: 32px; animation: pulse 2s infinite; }
+.logo { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.logo img { width: 40px; height: 40px; object-fit: contain; animation: pulse 2s infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .brand-text h1 { font-size: 20px; font-weight: 700; color: white; }
 .brand-text p { font-size: 12px; color: var(--text-muted); }
